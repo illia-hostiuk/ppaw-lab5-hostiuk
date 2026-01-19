@@ -1,0 +1,14 @@
+﻿@model WebMVC.Models.ContentViewModel
+
+<h2>Content Details</h2>
+
+<div>
+    <p><strong>Title:</strong> @Model.Title</p>
+    <p><strong>Body:</strong> @Model.Body</p>
+    <p><strong>Access level:</strong> @Model.AccessLevel</p>
+    <p><strong>Published:</strong> @Model.IsPublished</p>
+</div>
+
+<p>
+    @Html.ActionLink("Back to List", "Index")
+</p>

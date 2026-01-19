@@ -1,0 +1,32 @@
+﻿@model WebMVC.Models.ContentViewModel
+
+<h2>Edit Content</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+
+    <div>
+        @Html.LabelFor(m => m.Title)
+        @Html.TextBoxFor(m => m.Title)
+    </div>
+
+    <div>
+        @Html.LabelFor(m => m.Body)
+        @Html.TextAreaFor(m => m.Body)
+    </div>
+
+    <div>
+        @Html.LabelFor(m => m.AccessLevel)
+        @Html.DropDownListFor(m => m.AccessLevel,
+            new SelectList(new[] { "Reader", "Premium" }, Model.AccessLevel))
+    </div>
+
+    <div>
+        @Html.CheckBoxFor(m => m.IsPublished)
+        @Html.LabelFor(m => m.IsPublished)
+    </div>
+
+    <button type="submit">Save</button>
+}
