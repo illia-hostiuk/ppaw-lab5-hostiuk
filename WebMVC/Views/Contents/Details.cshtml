@@ -9,6 +9,20 @@
     <p><strong>Published:</strong> @Model.IsPublished</p>
 </div>
 
+<hr />
+
+@if (Model.ViewsLimit > 0)
+{
+    <div>
+        <p><strong>Views used:</strong> @Model.ViewsUsed</p>
+        <p><strong>Views left:</strong> @Model.ViewsLeft</p>
+    </div>
+}
+else
+{
+    <p><strong>Unlimited access</strong></p>
+}
+
 <p>
     @Html.ActionLink("Back to List", "Index")
 </p>

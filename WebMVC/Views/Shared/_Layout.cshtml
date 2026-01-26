@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@using WebMVC.Helpers
+
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -24,6 +26,48 @@
                     <li>@Html.ActionLink("About", "About", "Home")</li>
                     <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
                     <li>@Html.ActionLink("Content", "Index", "Contents")</li>
+                </ul>
+
+
+                <ul class="nav navbar-nav navbar-right">
+                    @if (!SessionHelper.IsAuthenticated)
+                    {
+                    <li>@Html.ActionLink("Login", "Login", "Account")</li>
+                    <li>@Html.ActionLink("Register", "Register", "Account")</li>
+                    }
+                    else
+                    {
+                    var user = SessionHelper.CurrentUser;
+                    int used = user.ContentViews?.Count ?? 0;
+                    int limit = user.Role.ContentViewLimit;
+
+
+                    <li class="navbar-text">
+                        <strong>@user.Email</strong>
+                        (@user.Role.Name)
+                    </li>
+
+
+                    <li class="navbar-text">
+                        @if (limit > 0)
+                        {
+                        <span>Views: @used / @limit</span>
+                        }
+                        else
+                        {
+                        <span>Views: Unlimited</span>
+                        }
+                    </li>
+
+
+                    if (SessionHelper.IsAdmin)
+                    {
+                    <li>@Html.ActionLink("Admin", "Users", "Admin")</li>
+                    }
+
+
+                    <li>@Html.ActionLink("Logout", "Logout", "Account")</li>
+                    }
                 </ul>
             </div>
         </div>

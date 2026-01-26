@@ -1,0 +1,16 @@
+﻿<h2>Users</h2>
+
+@foreach (var user in Model)
+{
+<form method="post" action="/Admin/SetRole">
+    <b>@user.UserName</b> (@user.Role.Name)
+    <input type="hidden" name="userId" value="@user.Id" />
+    <select name="roleId">
+        @foreach (var role in ViewBag.Roles)
+        {
+        <option value="@role.Id">@role.Name</option>
+        }
+    </select>
+    <button type="submit">Save</button>
+</form>
+}
