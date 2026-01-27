@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
 using LibrarieModele.Models;
 using Repository_CodeFirst;
+using Repository_CodeFirst.Data;
 using WebMVC.Helpers;
 using WebMVC.Models;
 
@@ -16,6 +18,20 @@ namespace WebMVC.Controllers
 
         public ActionResult Index()
         {
+            var viewedIds = new List<int>();
+            
+            if (SessionHelper.IsAuthenticated)
+            {
+                using (var ctx = new AppDbContext())
+                {
+                    viewedIds = ctx.ContentViews
+                        .Where(v => v.UserId == CurrentUserId)
+                        .Select(v => v.ContentId)
+                        .Distinct()
+                        .ToList();
+                }
+            }
+
             var contents = _contentAccessor.GetAll()
                 .Where(c => c.IsPublished)
                 .Select(c => new ContentViewModel
@@ -23,10 +39,10 @@ namespace WebMVC.Controllers
                     Id = c.Id,
                     Title = c.Title,
                     AccessLevel = c.AccessLevel,
-                    IsPublished = c.IsPublished
+                    IsPublished = c.IsPublished,
+                    IsViewed = viewedIds.Contains(c.Id)
                 })
                 .ToList();
-
 
             return View(contents);
         }
@@ -53,8 +69,21 @@ namespace WebMVC.Controllers
                     AccessLevel = content.AccessLevel,
                     IsPublished = content.IsPublished
                 };
-                model.ViewsUsed = SessionHelper.CurrentUser.ContentViews.Count;
-                model.ViewsLimit = SessionHelper.CurrentUser.Role.ContentViewLimit;
+                using (var ctx = new AppDbContext())
+                {
+                    model.ViewsUsed = ctx.ContentViews
+                        .Where(v => v.UserId == CurrentUserId)
+                        .Select(v => v.ContentId)
+                        .Distinct()
+                        .Count();
+
+
+                    model.ViewsLimit = ctx.Users
+                        .Include("Role")
+                        .Where(u => u.Id == CurrentUserId)
+                        .Select(u => u.Role.ContentViewLimit)
+                        .First();
+                }
 
 
                 return View(model);

@@ -21,6 +21,8 @@ namespace WebMVC.Models
         [Display(Name = "Published")]
         public bool IsPublished { get; set; }
         
+        public bool IsViewed { get; set; }
+        
         public int ViewsUsed { get; set; }
         public int ViewsLimit { get; set; }
         public int ViewsLeft => ViewsLimit == 0 ? int.MaxValue : ViewsLimit - ViewsUsed;
