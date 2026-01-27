@@ -25,39 +25,42 @@ namespace Repository_CodeFirst
                     .Include("ContentViews")
                     .FirstOrDefault(u => u.Id == userId);
 
-
                 if (user == null)
                     throw new Exception("User not found");
-
-
-                int viewsCount = user.ContentViews.Count;
-
-
-                // 0 = unlimited
-                bool isUnlimited = user.Role.ContentViewLimit == 0;
-
-                if (!isUnlimited && viewsCount >= user.Role.ContentViewLimit)
-                    throw new UnauthorizedAccessException("View limit exceeded");
-
 
                 var content = context.Contents
                     .FirstOrDefault(c => c.Id == contentId && c.IsPublished);
 
-
                 if (content == null)
                     return null;
 
+                bool alreadyViewed = user.ContentViews
+                    .Any(v => v.ContentId == contentId);
 
-                context.ContentViews.Add(new ContentView
+                bool isUnlimited = user.Role.ContentViewLimit == 0;
+
+                if (!alreadyViewed && !isUnlimited)
                 {
-                    UserId = userId,
-                    ContentId = contentId,
-                    ViewedAt = DateTime.Now
-                });
+                    int uniqueViewsCount = user.ContentViews
+                        .Select(v => v.ContentId)
+                        .Distinct()
+                        .Count();
 
+                    if (uniqueViewsCount >= user.Role.ContentViewLimit)
+                        throw new UnauthorizedAccessException("View limit exceeded");
+                }
 
-                context.SaveChanges();
+                if (!alreadyViewed)
+                {
+                    context.ContentViews.Add(new ContentView
+                    {
+                        UserId = userId,
+                        ContentId = contentId,
+                        ViewedAt = DateTime.Now
+                    });
 
+                    context.SaveChanges();
+                }
 
                 return content;
             }

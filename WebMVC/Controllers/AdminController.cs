@@ -13,7 +13,8 @@ namespace WebMVC.Controllers
         {
             if (!SessionHelper.IsAdmin)
                 return new HttpStatusCodeResult(403);
-
+            
+            ViewBag.Roles = _context.Roles.ToList();
 
             return View(_context.Users.Include("Role").ToList());
         }

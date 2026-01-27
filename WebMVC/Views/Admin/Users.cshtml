@@ -3,7 +3,7 @@
 @foreach (var user in Model)
 {
 <form method="post" action="/Admin/SetRole">
-    <b>@user.UserName</b> (@user.Role.Name)
+    <b>@user.Username</b> (@user.Role.Name)
     <input type="hidden" name="userId" value="@user.Id" />
     <select name="roleId">
         @foreach (var role in ViewBag.Roles)

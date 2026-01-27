@@ -17,7 +17,13 @@
     @foreach (var item in Model)
     {
     <tr>
-        <td>@item.Title</td>
+        <td>
+            @item.Title
+            @if (item.IsViewed)
+            {
+            <span class="label label-success">Viewed</span>
+            }
+        </td>
         <td>@item.AccessLevel</td>
         <td>@item.IsPublished</td>
         <td>
