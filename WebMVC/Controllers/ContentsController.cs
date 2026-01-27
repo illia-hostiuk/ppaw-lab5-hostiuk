@@ -1,7 +1,9 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Web.Mvc;
 using LibrarieModele.Models;
 using Repository_CodeFirst;
+using WebMVC.Helpers;
 using WebMVC.Models;
 
 namespace WebMVC.Controllers
@@ -9,43 +11,72 @@ namespace WebMVC.Controllers
     public class ContentsController : Controller
     {
         private readonly ContentAccessor _contentAccessor = new ContentAccessor();
+        
+        private int CurrentUserId => SessionHelper.CurrentUser?.Id ?? 0;
 
         public ActionResult Index()
         {
             var contents = _contentAccessor.GetAll()
+                .Where(c => c.IsPublished)
                 .Select(c => new ContentViewModel
                 {
                     Id = c.Id,
                     Title = c.Title,
                     AccessLevel = c.AccessLevel,
                     IsPublished = c.IsPublished
-                }).ToList();
+                })
+                .ToList();
+
 
             return View(contents);
         }
 
+
         public ActionResult Details(int id)
         {
-            var content = _contentAccessor.GetById(id);
-            if (content == null)
-                return HttpNotFound();
-
-            var model = new ContentViewModel
+            if (!SessionHelper.IsAuthenticated)
+                return RedirectToAction("Login", "Account");
+            try
             {
-                Id = content.Id,
-                Title = content.Title,
-                Body = content.Body,
-                AccessLevel = content.AccessLevel,
-                IsPublished = content.IsPublished
-            };
+                var content = _contentAccessor.GetByIdForUser(id, CurrentUserId);
 
-            return View(model);
+
+                if (content == null)
+                    return HttpNotFound();
+
+
+                var model = new ContentViewModel
+                {
+                    Id = content.Id,
+                    Title = content.Title,
+                    Body = content.Body,
+                    AccessLevel = content.AccessLevel,
+                    IsPublished = content.IsPublished
+                };
+                model.ViewsUsed = SessionHelper.CurrentUser.ContentViews.Count;
+                model.ViewsLimit = SessionHelper.CurrentUser.Role.ContentViewLimit;
+
+
+                return View(model);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // view limit reached
+                return View("AccessDenied");
+            }
+            catch (Exception)
+            {
+                return new HttpStatusCodeResult(500);
+            }
         }
 
+
+        // ===== ADMIN / AUTHOR =====
         public ActionResult Create()
         {
             return View();
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -54,24 +85,28 @@ namespace WebMVC.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+
             var content = new Content
             {
                 Title = model.Title,
                 Body = model.Body,
                 AccessLevel = model.AccessLevel,
                 IsPublished = model.IsPublished,
-                AuthorId = 1 // demo user
+                AuthorId = CurrentUserId
             };
+
 
             _contentAccessor.Add(content);
             return RedirectToAction("Index");
         }
 
+
         public ActionResult Edit(int id)
         {
-            var content = _contentAccessor.GetById(id);
+            var content = _contentAccessor.GetAll().FirstOrDefault(c => c.Id == id);
             if (content == null)
                 return HttpNotFound();
+
 
             var model = new ContentViewModel
             {
@@ -82,8 +117,10 @@ namespace WebMVC.Controllers
                 IsPublished = content.IsPublished
             };
 
+
             return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -92,14 +129,16 @@ namespace WebMVC.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var content = _contentAccessor.GetById(model.Id);
-            if (content == null)
-                return HttpNotFound();
 
-            content.Title = model.Title;
-            content.Body = model.Body;
-            content.AccessLevel = model.AccessLevel;
-            content.IsPublished = model.IsPublished;
+            var content = new Content
+            {
+                Id = model.Id,
+                Title = model.Title,
+                Body = model.Body,
+                AccessLevel = model.AccessLevel,
+                IsPublished = model.IsPublished
+            };
+
 
             _contentAccessor.Update(content);
             return RedirectToAction("Index");
